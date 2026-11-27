@@ -3,6 +3,7 @@ from flask_login import current_user
 
 from odp.const import ODPScope
 from odp.const.db import SubmissionStatus
+from odp.lib.client import ODPAPIError
 from odp.ui.admin.forms import CurationSubmissionForm, SubmissionFilterForm, SubmissionAcceptForm
 from odp.ui.admin.views.utils import populate_collection_choices
 from odp.ui.base import api
@@ -47,8 +48,14 @@ def detail(id):
 
     buttons_enabled = (submission['status'] == SubmissionStatus.submitted)
 
+    try:
+        upload_jobs = api.get(f'/upload_job/submission/{id}', user_id=submission['user_id'])
+    except ODPAPIError:
+        upload_jobs = []
+
     return render_template(
         'submission_detail.html',
+        upload_jobs=upload_jobs,
         submission=submission,
         submission_user=submission_user,
         accept_form=accept_form,

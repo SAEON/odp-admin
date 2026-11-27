@@ -595,6 +595,10 @@ class SubmissionFilterForm(BaseForm):
     status = SelectField(label='Status')
 
 
+class UploadJobFilterForm(BaseForm):
+    status = SelectField(label='Status')
+
+
 class SubmissionAcceptForm(BaseForm):
     collection_id = SelectField(label='Collection')
     doi = StringField(label='DOI', validators=[data_required()])

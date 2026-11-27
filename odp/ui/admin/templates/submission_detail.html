@@ -42,6 +42,17 @@
                     <input type="text" class="form-control" placeholder="{{ dataset_placeholder }}" disabled="">
                 </div>
 
+                {% if upload_jobs %}
+                    <div class="mt-2">
+                        {% for job in upload_jobs %}
+                            <span class="badge bg-{{ {'uploaded': 'success', 'failed': 'danger', 'syncing': 'info'}.get(job.status, 'warning') }}">
+                                {{ job.file_name }}: {{ 'transferred' if job.status == 'uploaded' else job.status }}
+                            </span>
+                        {% endfor %}
+                        <a class="ms-2" href="{{ url_for('upload_jobs.index') }}">Dataset transfers</a>
+                    </div>
+                {% endif %}
+
                 <form id="submit-form" action="{{ url_for('.accept', id=submission.id) }}" method="post">
 
                     {{ accept_form.csrf_token }}
