@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% from 'content.j2' import render_table, render_flat_form %}
+
+{% block main %}
+    <main class="flex-grow-1 m-5">
+        <div class="container-xxl">
+            {% if current_user.is_authenticated %}
+                <h2>Dataset transfers</h2>
+                <p class="text-muted">
+                    Uploaded datasets are held in staging until they have been copied to the remote repository.
+                    Failed transfers can be retried once the cause has been fixed.
+                </p>
+
+                <div class="mb-4">
+                    {{ render_flat_form(filter_form, submit_target=url_for('.index')) }}
+                </div>
+
+                {% call(job) render_table(upload_jobs, 'Submission', 'File', 'Repository', 'Status', 'Attempts', 'Last error', 'Queued', '', hide_id=true, status=filter_status) %}
+                    <td><a href="{{ url_for('submissions.detail', id=job.submission_id) }}">{{ job.submission_id }}</a></td>
+                    <td>{{ job.file_name }}</td>
+                    <td>{{ job.target_repo }}</td>
+                    <td>
+                        <span class="badge bg-{{ {'uploaded': 'success', 'failed': 'danger', 'syncing': 'info'}.get(job.status, 'warning') }}">{{ job.status }}</span>
+                    </td>
+                    <td>{{ job.retry_count }}</td>
+                    <td class="text-break">{{ job.last_error or '' }}</td>
+                    <td>{{ job.created_at }}</td>
+                    <td>
+                        {% if job.status == 'failed' %}
+                            <form action="{{ url_for('.retry', id=job.id, status=filter_status) }}" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Retry</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                {% endcall %}
+            {% else %}
+                <p>Please <a href="{{ url_for('hydra.login') }}">log in</a>.</p>
+            {% endif %}
+        </div>
+    </main>
+{% endblock %}
